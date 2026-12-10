@@ -44,7 +44,13 @@ button:disabled{opacity:.45;cursor:default;transform:none}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .fld{display:block;font-size:14px;color:#cfc6ff}
 input{font:inherit;font-size:16px;width:100%;padding:10px;border:3px solid #000;border-radius:4px;background:#0d0826;color:#fff;margin-top:4px}
-.code-in{font:28px 'Press Start 2P',monospace;text-align:center;letter-spacing:10px;max-width:260px}
+.code-in{font:22px 'Press Start 2P',monospace;text-align:center;letter-spacing:6px;max-width:280px;text-transform:uppercase}
+.pick{display:grid;gap:4px;text-align:left}.pick b{font-size:17px}.pick span{font-size:12px;opacity:.85}
+.pub-list{display:grid;gap:6px;max-height:280px;overflow-y:auto}
+.pub{display:flex;align-items:center;gap:10px;background:#0d0826;border:2px solid #fff1;border-radius:4px;padding:6px 8px;font-size:14px}.pub div{flex:1;min-width:0}.pub small{display:block;color:#a99de0;font-size:12px}.pub button{min-height:36px;padding:6px 12px;font-size:13px}
+#plist li .pa{font-size:11px;padding:3px 7px;min-height:28px;background:#2c2266;box-shadow:0 2px 0 #000;border-width:2px}#plist li .pa.on{background:var(--pink)}
+.codewrap{display:grid;gap:6px;justify-items:stretch}.codewrap button.ghost{font-size:12px;min-height:34px;padding:6px 10px}
+#chat-in:disabled{opacity:.5}
 .lob-head{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-start}
 .codebox{color:#fff;cursor:pointer;min-height:0;box-shadow:none;background:#000;border:3px solid var(--sun);border-radius:6px;padding:8px 16px;text-align:center}
 .codebox span{display:block;font-size:12px;color:#cfc6ff}.codebox b{font:30px 'Press Start 2P',monospace;color:var(--sun);letter-spacing:6px}
@@ -106,6 +112,10 @@ td.n,th.n{text-align:right}
 #joy .ar{position:absolute;color:#ffffff60;font-size:12px;line-height:1}
 #tflap{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));width:clamp(96px,24vmin,130px);height:auto;aspect-ratio:1;border-radius:50%;background:#ff4d6d40;border:2px solid #ffffff55;color:#ffffffcc;font:12px 'Press Start 2P',monospace;box-shadow:none;pointer-events:auto;touch-action:none;padding:0}
 #tflap.dn{background:#ff4d6d80}
+#rot{display:none;position:fixed;inset:0;z-index:20;background:#0c0620f2;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;font:14px 'Press Start 2P',monospace;line-height:1.6}
+#rot i{font-style:normal;font-size:48px;display:block;animation:rot 1.6s ease-in-out infinite}
+@keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
+@media (orientation:portrait){body.touch.playing #rot{display:flex}}
 #joy,#tflap{-webkit-tap-highlight-color:transparent;outline:none;-webkit-user-select:none;user-select:none}
 body.touch.playing #tools{top:auto;right:auto;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));opacity:.7}
 </style><script>
@@ -128,15 +138,34 @@ function track(ev,props){try{if(window.posthog&&posthog.capture)posthog.capture(
     <div class="menu">
       <button id="b-local" class="big">Play vs CPU</button>
       <button id="b-host">Host online game</button>
-      <button id="b-join">Join with a code</button>
+      <button id="b-join">Join a game</button>
       <button id="b-how" class="ghost">How to play</button>
     </div>
   </section>
   <section id="s-join" class="scr">
     <h2>Join a game</h2>
-    <p>Type the 4-digit code shown on the host's screen.</p>
-    <input id="jc" class="code-in" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000">
-    <div class="row"><button id="b-jgo" class="big">Join</button><button class="ghost" data-back>Back</button></div>
+    <div class="sec"><h3>Public games</h3><div id="pub-list" class="pub-list"><p class="note">Looking for open games...</p></div>
+      <div class="row"><button id="b-quick" class="big">Quick join</button><button id="b-ref">Refresh</button></div></div>
+    <div class="sec" style="margin-top:12px"><h3>Have a code?</h3><p class="note">Type the code from the host's screen, or just open the invite link they sent you.</p>
+      <input id="jc" class="code-in" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123">
+      <div class="row"><button id="b-jgo" class="big">Join</button></div></div>
+    <div class="row"><button class="ghost" data-back>Back</button></div>
+  </section>
+  <section id="s-hostpick" class="scr">
+    <h2>Host online game</h2>
+    <p>Who can join your game?</p>
+    <div class="menu">
+      <button id="b-hpub" class="big pick"><b>Public</b><span>Listed under Join a game. Anyone can jump in.</span></button>
+      <button id="b-hpriv" class="pick"><b>Private</b><span>Only people with your code or invite link.</span></button>
+    </div>
+    <p class="note">Good to know: online play connects players straight to the host's computer, so the host and players can see each other's internet address (a bit like the return address on a letter). Share private codes only with people you know.</p>
+    <div class="row"><button class="ghost" data-back>Back</button></div>
+  </section>
+  <section id="s-invite" class="scr">
+    <h2>You're invited!</h2>
+    <p id="inv-t">Pick a name and jump in.</p>
+    <label class="fld">Your name <input id="nm2" maxlength="10" autocomplete="off"></label>
+    <div class="row"><button id="b-inv" class="big">Join game</button><button class="ghost" data-back>Not now</button></div>
   </section>
   <section id="s-busy" class="scr">
     <h2 id="busy-h">Please wait</h2><p id="busy-t">Connecting...</p>
@@ -145,11 +174,11 @@ function track(ev,props){try{if(window.posthog&&posthog.capture)posthog.capture(
   <section id="s-lobby" class="scr wide">
     <div class="lob-head">
       <div><h2 id="lob-title">Lobby</h2><p id="lob-sub" class="note"></p></div>
-      <button id="codebox" class="codebox" title="Copy code"><span>Game code, tap to copy</span><b id="code">----</b></button>
+      <div class="codewrap"><button id="codebox" class="codebox" title="Copy code and invite link"><span>Game code, tap to copy code + link</span><b id="code">------</b></button><button id="b-share" class="ghost" style="display:none">Share invite</button></div>
     </div>
     <div class="lob-grid">
       <div class="lcol"><div class="sec"><h3>Players</h3><ul id="plist"></ul></div>
-      <div id="chat" class="sec"><h3>Lobby chat</h3><div id="chat-log" aria-live="polite"></div><form id="chat-f" class="chat-row"><input id="chat-in" maxlength="120" autocomplete="off" placeholder="Say something..."><button type="submit">Send</button></form></div></div>
+      <div id="chat" class="sec"><h3>Lobby chat</h3><p id="chat-off" class="note" style="display:none"></p><div id="chat-log" aria-live="polite"></div><form id="chat-f" class="chat-row"><input id="chat-in" maxlength="120" autocomplete="off" placeholder="Say something..."><button type="submit">Send</button></form></div></div>
       <div id="setbox"></div>
     </div>
     <div class="row"><button id="b-start" class="big">Start match</button><button id="b-leave" class="ghost">Leave</button></div>
@@ -170,7 +199,7 @@ function track(ev,props){try{if(window.posthog&&posthog.capture)posthog.capture(
       <li><b>Duel tournament</b> a knockout bracket of 1v1 fights. Winners move up until one champion is left.</li>
     </ul>
     <h3>Online</h3>
-    <p>The host picks Host online game and shares the 4-digit code. Friends pick Join and type it. Online play needs internet and a normal browser tab (open the downloaded file in Chrome, Edge, Firefox or Safari). The host should keep their tab in front during a match.</p>
+    <p>The host picks Host online game, then Public (anyone can find it under Join a game) or Private (only people with the code). Tap the code in the lobby to copy the code and an invite link; opening the link takes friends straight into the lobby. Quick join drops you into the fullest open public game. The host can lock the room, turn chat off, and mute, kick or report players. Links are blocked in chat and rude words are hidden. Players connect directly to the host, so the host and players can see each other's internet address. Online play needs internet and a normal browser tab (open the downloaded file in Chrome, Edge, Firefox or Safari). The host should keep their tab in front during a match.</p>
     <div class="row"><button class="ghost" data-back>Back</button></div>
   </section>
   <section id="s-bracket" class="scr wide">
@@ -194,6 +223,7 @@ function track(ev,props){try{if(window.posthog&&posthog.capture)posthog.capture(
   </section>
 </div>
 <div id="toast"></div>
+<div id="rot"><i>&#9647;</i>Turn your device sideways to play</div>
 <script>
 {
 'use strict';
@@ -313,6 +343,10 @@ function pollPads(){let list=[];try{list=navigator.getGamepads?[...navigator.get
  fb.addEventListener('pointerdown',e=>{e.preventDefault();AU.init();touch.c++;touch.h=1;fb.classList.add('dn')});
  const fu=()=>{touch.h=0;fb.classList.remove('dn')};for(const ev of['pointerup','pointercancel','pointerleave'])fb.addEventListener(ev,fu);
  for(const el of[joy,fb])el.addEventListener('contextmenu',e=>e.preventDefault())}
+function goFull(){if(!isTouch)return;const d=document.documentElement;try{const fs=document.fullscreenElement||document.webkitFullscreenElement;
+ const lock=()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}};
+ if(!fs){const r=d.requestFullscreen?d.requestFullscreen({navigationUI:'hide'}):d.webkitRequestFullscreen?d.webkitRequestFullscreen():null;if(r&&r.then)r.then(lock,()=>{});else lock()}else lock()}catch(e){}}
+$('#over').addEventListener('click',e=>{if(e.target.closest('button'))goFull()},true);
 const isTouch=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&!matchMedia('(any-pointer:fine)').matches);
 
 /* ---------- simulation ---------- */
@@ -477,10 +511,20 @@ function cpuThink(p,sim,skill){const ai=p.ai,inp=ai.inp;const react=[18,9,4][ski
  return inp}
 
 /* ---------- game controller (host / local) ---------- */
-const G={role:'title',set:{mode:'ffa',lives:3,stage:-1,cpu:3,skill:1,time:120,p2:false,pu:true,coins:true,rounds:3,teams:2,fill:true},roster:[],sim:null,phase:'lobby',pt:0,bracket:null,cur:null,res:null,champ:null};
+const G={role:'title',set:{mode:'ffa',lives:3,stage:-1,cpu:3,skill:1,time:120,p2:false,pu:true,coins:true,rounds:3,teams:2,fill:true,pub:false,lock:false,chat:true},roster:[],sim:null,phase:'lobby',pt:0,bracket:null,cur:null,res:null,champ:null};
 let myName=store.get('pb_name','')||'Player';
 function rosterById(id){return G.roster.find(r=>r.id===id)}
-function cleanName(s){s=String(s||'').replace(/[^\w \-.!?]/g,'').trim().slice(0,10);return s||'Guest'}
+function cleanName(s){s=String(s||'').replace(/[^\w \-.!?]/g,'').trim().slice(0,10);if(hasLink(s))s='';s=filterBad(s);return s||'Guest'}
+const LINK_RE=/(https?:|:\/\/|www\s*\.|discord\s*\.?\s*gg|\bt\.me\b|\b[a-z0-9-]{2,}\s*(\.|\(dot\)|\[dot\])\s*(com|net|org|io|gg|ly|co|me|xyz|tv|app|dev|link|ru|info|biz|us|uk|ca|de|fr|site|online|shop|live|club|to|cc|be|tk|gl|sh|so|ai|fun|win|click|top)\b)/i;
+const hasLink=s=>LINK_RE.test(String(s||''));
+const BAD_ANY=['fuck','fuk','fck','shit','cunt','bitch','nigger','nigga','faggot','whore','slut','retard','wank','twat','pussy','bastard','asshole','dildo','porn','penis','vagina','motherf','jizz','bollock','fanny'];
+const BAD_WORD=['ass','arse','dick','cock','fag','fags','kys','cum','tit','tits','rape','rapist','hoe','prick','nazi','dickhead','cocks','dicks','asses'];
+function unleet(t){return t.toLowerCase().replace(/[@4]/g,'a').replace(/3/g,'e').replace(/[1!|]/g,'i').replace(/0/g,'o').replace(/[$5]/g,'s').replace(/7/g,'t').replace(/[^a-z]/g,'')}
+function isBad(tok){const n=unleet(tok);if(!n)return false;const c=n.replace(/(.)\1+/g,'$1');
+ if(BAD_WORD.includes(n)||BAD_WORD.includes(c))return true;for(const w of BAD_ANY){if(n.includes(w)||c.includes(w.replace(/(.)\1+/g,'$1')))return true}return false}
+function filterBad(m){return String(m).split(/(\s+)/).map(t=>/\S/.test(t)&&isBad(t)?'*'.repeat(Math.min(t.length,8)):t).join('')}
+const DEVID=(()=>{let d=store.get('pb_dev','');if(!/^[a-z0-9]{12}$/.test(d)){d=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');store.set('pb_dev',d)}return d})();
+const MUTED=new Set(),RECENT={};
 const teamCap=()=>(G.set.teams===3?9:8);
 function buildRoster(){const list=[{id:'h0',name:myName,kind:'local'}];
  if(G.set.p2)list.push({id:'h1',name:'Player 2',kind:'local'});
@@ -494,7 +538,7 @@ function buildRoster(){const list=[{id:'h0',name:myName,kind:'local'}];
  for(const r of G.roster)if(r.team<0){let best=0;for(let t=1;t<T;t++)if(cnt(t)<cnt(best))best=t;r.team=best}
  pushLobby()}
 function pushLobby(){if(G.role==='host')broadcast({t:'lobby',ro:roView(),set:G.set,code:NET.code,ph:G.phase});if(G.phase==='lobby')renderLobby(G.set,roView(),true)}
-const roView=()=>G.roster.map(r=>[r.id,r.name,r.color,r.team,r.kind==='cpu'?1:0]);
+const roView=()=>G.roster.map(r=>[r.id,r.name,r.color,r.team,r.kind==='cpu'?1:0,r.kind==='remote'&&NET.conns[r.id]&&NET.conns[r.id].muted?1:0]);
 function enterLobby(){G.phase='lobby';G.sim=null;startDemo();buildRoster();show('lobby');}
 function startGame(){AU.init();if(G.roster.length<2)return toast('Add at least one more player or a CPU.');
  if(G.set.mode==='team'&&new Set(G.roster.map(r=>r.team)).size<(G.set.teams||2))return toast('Every team needs at least one player. Add bots or turn on Fill with bots.');
@@ -563,50 +607,70 @@ function loadPeerJS(){return new Promise((res,rej)=>{if(window.Peer)return res()
  const next=()=>{if(i>=srcs.length)return rej(new Error('Could not load the online module. Check your internet connection.'));const s=document.createElement('script');s.src=srcs[i++];s.onload=()=>window.Peer?res():next();s.onerror=next;document.head.appendChild(s)};next()})}
 function netOK(){return typeof RTCPeerConnection!=='undefined'}
 function busy(h,t){$('#busy-h').textContent=h;$('#busy-t').textContent=t;show('busy')}
-async function hostOnline(){AU.init();busy('Opening lobby','Setting up your game code...');
+function genCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';return Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>A[b%A.length]).join('')}
+const PUB_SLOTS=20,slotCode=n=>'PUB'+String(n).padStart(2,'0'),peerId=c=>PREFIX+String(c).toLowerCase();
+function normCode(c){return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+const validCode=c=>/^(PUB\d\d|[A-Z0-9]{6})$/.test(c);
+async function hostOnline(pub){pub=!!pub;AU.init();busy('Opening lobby',pub?'Finding a free public table...':'Setting up your game code...');
  try{await loadPeerJS()}catch(e){return busy('Online unavailable',e.message)}
  if(!netOK())return busy('Online unavailable','This view blocks online play. Download the file and open it in Chrome, Edge, Firefox or Safari. Play vs CPU works here.');
- let tries=0;const attempt=()=>{const code=String(Math.floor(1000+Math.random()*9000));let peer;
-  try{peer=new Peer(PREFIX+code,{debug:0})}catch(e){return busy('Online unavailable','This view blocks online play. Open the file in a normal browser tab.')}
-  peer.on('open',()=>{NET.peer=peer;NET.code=code;G.role='host';track('online_hosted');G.set.p2=false;enterLobby()});
-  peer.on('error',err=>{if(err.type==='unavailable-id'&&tries++<6){peer.destroy();attempt()}else if(G.role!=='host')busy('Online unavailable','Could not open a lobby ('+err.type+'). Check your connection and try again.');else toast('Network hiccup: '+err.type)});
-  peer.on('connection',conn=>{conn.on('data',d=>hostData(conn,d));conn.on('close',()=>dropConn(conn.peer));conn.on('error',()=>dropConn(conn.peer))});
+ const slots=[...Array(PUB_SLOTS)].map((_,i)=>i+1).sort(()=>Math.random()-.5);
+ let tries=0;const attempt=()=>{let code;if(pub){if(tries>=slots.length)return busy('Public games are full','All '+PUB_SLOTS+' public tables are taken right now. Host a private game instead and share the invite link.');code=slotCode(slots[tries])}else code=genCode();let peer;
+  try{peer=new Peer(peerId(code),{debug:0})}catch(e){return busy('Online unavailable','This view blocks online play. Open the file in a normal browser tab.')}
+  peer.on('open',()=>{NET.peer=peer;NET.code=code;NET.banned=new Set();G.role='host';G.set.pub=pub;G.set.lock=false;G.set.chat=true;track('online_hosted',{public:pub});G.set.p2=false;enterLobby()});
+  peer.on('error',err=>{if(err.type==='unavailable-id'&&G.role!=='host'&&(pub||tries<6)){tries++;peer.destroy();attempt()}else if(G.role!=='host')busy('Online unavailable','Could not open a lobby ('+err.type+'). Check your connection and try again.');else toast('Network hiccup: '+err.type)});
+  peer.on('connection',conn=>{if(conn.metadata&&conn.metadata.probe){conn.on('open',()=>{try{conn.send(lobbyInfo())}catch(e){}setTimeout(()=>{try{conn.close()}catch(e){}},1500)});setTimeout(()=>{try{conn.close()}catch(e){}},10000);return}
+   conn.on('data',d=>hostData(conn,d));conn.on('close',()=>dropConn(conn.peer));conn.on('error',()=>dropConn(conn.peer))});
   peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}})};
  attempt()}
+const humans=()=>G.roster.filter(r=>r.kind!=='cpu').length;
+function lobbyInfo(){const st=G.set.stage===-1?'Cycle all maps':G.set.stage===-2?'Random maps':(STAGES[G.set.stage]||{}).name||'';return{t:'info',h:myName,mode:G.set.mode,map:st,n:humans(),max:12,ph:G.phase,lock:!!G.set.lock,pub:!!G.set.pub}}
 function hostData(conn,d){if(!d||typeof d!=='object')return;const id=conn.peer;
- if(d.t==='hello'){if(G.phase!=='lobby'){conn.send({t:'deny',why:'A match is in progress. Try again when it ends.'});setTimeout(()=>conn.close(),600);return}
+ if(d.t==='hello'){const dev=String(d.dev||'').slice(0,16);
+  if(NET.banned&&dev&&NET.banned.has(dev)){conn.send({t:'deny',h:'Removed',why:'The host removed you from this game.'});setTimeout(()=>conn.close(),600);return}
+  if(G.set.lock){conn.send({t:'deny',why:'The host has locked this room.'});setTimeout(()=>conn.close(),600);return}
+  if(G.phase!=='lobby'){conn.send({t:'deny',why:'A match is in progress. Try again when it ends.'});setTimeout(()=>conn.close(),600);return}
   if(G.roster.filter(r=>r.kind!=='cpu').length>=12){conn.send({t:'deny',why:'This lobby is full (12 players).'});setTimeout(()=>conn.close(),600);return}
-  NET.conns[id]={conn,name:cleanName(d.name)};buildRoster();sendSys(NET.conns[id].name+' joined the lobby');AU.sfx('join');toast(NET.conns[id].name+' joined');}
- else if(d.t==='chat'&&NET.conns[id]){const now=Date.now();const c=NET.conns[id];if(now-(c.lastChat||0)<400)return;c.lastChat=now;const r=rosterById(id);sendChat(c.name,r?r.color:7,d.m)}
+  NET.conns[id]={conn,name:cleanName(d.name),dev};buildRoster();sendSys(NET.conns[id].name+' joined the lobby');AU.sfx('join');toast(NET.conns[id].name+' joined');}
+ else if(d.t==='chat'&&NET.conns[id]){const now=Date.now();const c=NET.conns[id];if(now-(c.lastChat||0)<400)return;c.lastChat=now;
+  if(G.set.chat===false||c.muted)return;const m=cleanMsg(d.m);if(!m)return;
+  if(hasLink(m)){try{conn.send({t:'chat',m:'Links are not allowed in chat.',s:1})}catch(e){}return}
+  if(MUTED.has(id))return;const r=rosterById(id);sendChat(c.name,r?r.color:7,filterBad(m),id)}
  else if(d.t==='i'&&Array.isArray(d.i)&&NET.conns[id]){const a=d.i;NET.inputs[id]={l:a[0]?1:0,r:a[1]?1:0,h:a[2]?1:0,d:a[3]?1:0,c:a[4]|0}}}
 function dropConn(id){if(!NET.conns[id])return;const nm=NET.conns[id].name;delete NET.conns[id];sendSys(nm+' left');delete NET.inputs[id];toast(nm+' left');
  if(G.phase==='lobby')buildRoster();else{const r=rosterById(id);if(r){r.kind='cpu';r.name=r.name.slice(0,7)+' bot'}if(G.sim){const p=G.sim.P.find(p=>p.id===id);if(p)p.cpu=true}}}
+function kickConn(id){const c=NET.conns[id];if(!c)return;if(c.dev)NET.banned.add(c.dev);try{c.conn.send({t:'deny',h:'Removed',why:'The host removed you from this game.'})}catch(e){}
+ const cc=c.conn;setTimeout(()=>{try{cc.close()}catch(e){}},500);delete NET.conns[id];delete NET.inputs[id];sendSys(c.name+' was removed by the host');buildRoster()}
 function broadcast(m){for(const id in NET.conns){const c=NET.conns[id].conn;if(c.open)try{c.send(m)}catch(e){}}}
-async function joinOnline(code){AU.init();if(!/^\d{4}$/.test(code))return toast('Codes are 4 digits.');busy('Joining '+code,'Looking for the game...');
+async function joinOnline(code){AU.init();code=normCode(code);if(!validCode(code))return toast('Codes are 6 letters or numbers.');stopBrowse();busy('Joining '+code,'Looking for the game...');
  try{await loadPeerJS()}catch(e){return busy('Online unavailable',e.message)}
  if(!netOK())return busy('Online unavailable','This view blocks online play. Download the file and open it in Chrome, Edge, Firefox or Safari.');
  let peer;try{peer=new Peer({debug:0})}catch(e){return busy('Online unavailable','This view blocks online play.')}
  NET.peer=peer;
- peer.on('open',id=>{NET.myId=id;const conn=peer.connect(PREFIX+code,{reliable:true,serialization:'json'});NET.host=conn;
+ peer.on('open',id=>{NET.myId=id;const conn=peer.connect(peerId(code),{reliable:true,serialization:'json'});NET.host=conn;
   const to=setTimeout(()=>{if(!conn.open&&G.role!=='client')busy('Not found','No game answered with code '+code+'. Check the code and that the host is still in the lobby.')},12000);
-  conn.on('open',()=>{clearTimeout(to);G.role='client';track('online_joined');NET.code=code;CL={view:null,lobby:null};conn.send({t:'hello',name:myName});startDemo();busy('Joined '+code,'Waiting for the lobby...')});
+  conn.on('open',()=>{clearTimeout(to);G.role='client';track('online_joined',{public:code.startsWith('PUB')});NET.code=code;CL={view:null,lobby:null};conn.send({t:'hello',name:myName,dev:DEVID});startDemo();busy('Joined '+code,'Waiting for the lobby...')});
   conn.on('data',clientData);
   conn.on('close',()=>{if(G.role==='client'){leave();toast('The host closed the game.')}})});
  peer.on('error',err=>{if(err.type==='peer-unavailable')busy('Not found','No game with code '+code+'. Check the code and try again.');else if(G.role!=='client')busy('Connection problem','Could not connect ('+err.type+').');else toast('Network hiccup: '+err.type)})}
 function clientData(d){if(!d||typeof d!=='object')return;
  if(d.t==='lobby'){CL.lobby=d;if(!CL.view||CL.view.sc==='lobby'||d.ph==='lobby'){if(d.ph==='lobby'){CL.view={sc:'lobby'};renderLobby(d.set,d.ro,false);show('lobby')}}}
  else if(d.t==='v'){const prev=CL.view;CL.view=d.v;if(d.ev)for(const e of d.ev)fx(e);if(!prev||prev.sc!==d.v.sc||d.v.sc!=='match')syncScreens(d.v)}
- else if(d.t==='chat'){addChat(d.n,d.c,d.m,d.s)}
- else if(d.t==='deny'){leave(true);busy('Could not join',d.why)}}
+ else if(d.t==='chat'){addChat(d.n,d.c,d.m,d.s,d.i)}
+ else if(d.t==='deny'){leave(true);busy(d.h==='Removed'?'Removed from game':'Could not join',String(d.why||'').slice(0,120))}}
 function cleanMsg(m){return String(m||'').replace(/[\u0000-\u001f]/g,'').trim().slice(0,120)}
-function addChat(n,c,m,sys){m=cleanMsg(m);if(!m)return;const log=$('#chat-log');const d=document.createElement('div');
+function addChat(n,c,m,sys,i){m=cleanMsg(m);if(!m)return;if(!sys){if(i&&MUTED.has(i))return;if(hasLink(m))return;m=filterBad(m);if(i){(RECENT[i]=RECENT[i]||[]).push(m);if(RECENT[i].length>5)RECENT[i].shift()}}
+ const log=$('#chat-log');const d=document.createElement('div');
  if(sys){d.className='sys';d.textContent=m}else{const b=document.createElement('b');b.style.color=COLORS[c|0]||'#fff';b.textContent=cleanName(n)+': ';d.appendChild(b);d.appendChild(document.createTextNode(m))}
  log.appendChild(d);while(log.children.length>60)log.firstChild.remove();log.scrollTop=log.scrollHeight;if(!sys)AU.sfx('click')}
 function sendSys(m){addChat('',0,m,1);broadcast({t:'chat',m,s:1})}
-function sendChat(n,c,m){m=cleanMsg(m);if(!m)return;addChat(n,c,m);broadcast({t:'chat',n,c,m})}
-$('#chat-f').addEventListener('submit',e=>{e.preventDefault();const i=$('#chat-in'),m=cleanMsg(i.value);if(!m)return;i.value='';
- if(G.role==='host'){const r=rosterById('h0');sendChat(myName,r?r.color:0,m)}else if(G.role==='client'&&NET.host&&NET.host.open){try{NET.host.send({t:'chat',m})}catch(err){}}});
-function leave(keepScreen){$('#chat-log').innerHTML='';try{if(NET.peer)NET.peer.destroy()}catch(e){}NET.peer=null;NET.conns={};NET.inputs={};NET.host=null;NET.code=null;
+function sendChat(n,c,m,i){m=cleanMsg(m);if(!m)return;addChat(n,c,m,0,i);broadcast({t:'chat',n,c,m,i})}
+function chatAllowed(){const set=G.role==='client'?(CL.lobby&&CL.lobby.set)||{}:G.set;if(set.chat===false)return'The host turned chat off.';
+ if(G.role==='client'&&CL.lobby){const me=CL.lobby.ro.find(r=>r[0]===NET.myId);if(me&&me[5])return'The host muted your chat.'}return''}
+$('#chat-f').addEventListener('submit',e=>{e.preventDefault();const i=$('#chat-in'),m=cleanMsg(i.value);if(!m)return;
+ const no=chatAllowed();if(no)return toast(no);if(hasLink(m))return toast('Links are not allowed in chat.');i.value='';
+ if(G.role==='host'){const r=rosterById('h0');sendChat(myName,r?r.color:0,filterBad(m),'h0')}else if(G.role==='client'&&NET.host&&NET.host.open){try{NET.host.send({t:'chat',m})}catch(err){}}});
+function leave(keepScreen){$('#chat-log').innerHTML='';MUTED.clear();for(const k in RECENT)delete RECENT[k];G.set.pub=false;G.set.lock=false;G.set.chat=true;try{if(NET.peer)NET.peer.destroy()}catch(e){}NET.peer=null;NET.conns={};NET.inputs={};NET.host=null;NET.code=null;
  G.role='title';G.phase='lobby';G.sim=null;CL={view:null,lobby:null};for(const k in disp)delete disp[k];startDemo();if(!keepScreen)show('title');}
 
 /* ---------- screens ---------- */
@@ -614,13 +678,17 @@ let screen='title';
 function show(n){screen=n;$('#tc').classList.toggle('on',isTouch&&n==='none');document.body.classList.toggle('touch',isTouch);document.body.classList.toggle('playing',n==='none');for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id==='s-'+n);$('#over').classList.toggle('hide',n==='none');$('#b-quit').style.display=(n==='none'||n==='bracket'||n==='results'||n==='podium')?'':'none';const f=document.querySelector('#s-'+n+' button.big');if(f&&!isTouch&&n!=='lobby')f.focus({preventScroll:true})}
 const myIds=()=>G.role==='client'?[NET.myId]:['h0','h1'];
 const sw=c=>`<i style="background:${COLORS[c]}"></i>`;
+function pActs(id){const host=G.role==='host';const mu=host?!!(NET.conns[id]&&NET.conns[id].muted):MUTED.has(id);
+ return`<button class="pa ${mu?'on':''}" data-act="mute" data-id="${esc(id)}">${mu?'Unmute':'Mute'}</button>${host&&NET.conns[id]?`<button class="pa" data-act="kick" data-id="${esc(id)}">Kick</button>`:''}<button class="pa" data-act="report" data-id="${esc(id)}">Report</button>`}
 function renderLobby(set,ro,editable){
  const online=G.role==='host'||G.role==='client';
  $('#lob-title').textContent=G.role==='client'?'Lobby':online?'Your online lobby':'Match setup';
- $('#lob-sub').textContent=G.role==='client'?'The host picks the settings. Get ready!':online?'Share the code. Friends pick Join with a code and type it.':'Practice against CPU bots, or add a second player on this keyboard.';
- $('#codebox').style.display=online?'':'none';$('#chat').classList.toggle('on',online);$('#code').textContent=NET.code||'----';
+ $('#lob-sub').textContent=G.role==='client'?'The host picks the settings. Get ready!':online?(set.pub?'Public game: players can find you under Join a game. Tap the code to copy an invite link too.':'Private game: tap the code to copy an invite link, then send it to friends.'):'Practice against CPU bots, or add a second player on this keyboard.';
+ $('#codebox').style.display=online?'':'none';$('#chat').classList.toggle('on',online);$('#code').textContent=NET.code||'------';
+ $('#b-share').style.display=G.role==='host'&&navigator.share?'':'none';
+ {const no=online?chatAllowed():'';$('#chat-in').disabled=!!no;$('#chat-in').placeholder=no||'Say something...';$('#chat-off').style.display=no?'':'none';$('#chat-off').textContent=no}
  const team=set.mode==='team';const me=myIds();
- $('#plist').innerHTML=ro.map(([id,name,c,t,cpu])=>`<li>${sw(c)}<span>${esc(name)}</span>${team?(editable?`<button class="tm" data-team="${esc(id)}" style="background:${TEAMC[t]}">${TEAMN[t]}</button>`:`<b style="color:${TEAMC[t]};font-size:12px">${TEAMN[t]}</b>`):''}<em>${me.includes(id)?'You':cpu?'CPU':id==='h0'?'Host':''}</em></li>`).join('');
+ $('#plist').innerHTML=ro.map(([id,name,c,t,cpu])=>`<li>${sw(c)}<span>${esc(name)}</span>${team?(editable?`<button class="tm" data-team="${esc(id)}" style="background:${TEAMC[t]}">${TEAMN[t]}</button>`:`<b style="color:${TEAMC[t]};font-size:12px">${TEAMN[t]}</b>`):''}<em>${me.includes(id)?'You':cpu?'CPU':id==='h0'?'Host':''}${ro.find(q=>q[0]===id)[5]?' (muted)':''}</em>${online&&!cpu&&!me.includes(id)?pActs(id):''}</li>`).join('');
  const opt=(k,label,vals)=>`<div class="set"><span>${label}</span><div class="seg">${vals.map(([v,t])=>`<button data-k="${k}" data-v="${v}" class="${String(set[k])===String(v)?'sel':''}" ${editable?'':'disabled'}>${t}</button>`).join('')}</div></div>`;
  const sec=(t,body,cls)=>`<div class="sec ${cls||''}"><h3>${t}</h3>${body}</div>`;
  $('#setbox').innerHTML=sec('Game mode',opt('mode','Mode',[['ffa','Free for all'],['team','Team deathmatch'],['duel','Duel tournament']])+
@@ -637,14 +705,56 @@ function renderLobby(set,ro,editable){
   '<p class="note">No ceiling or floor: fly off one edge and you come out the other.'+(STAGES[set.stage]&&STAGES[set.stage].twist?' On this map the edges are twisted: up leads to the right side, left leads to the bottom.':'')+'</p>','full')+
   sec('CPU bots',opt('cpu','How many',[0,1,2,3,4,5,6,7,8,9,10,11].map(n=>[n,String(n)]))+
   opt('skill','Skill',[[0,'Easy'],[1,'Normal'],[2,'Hard']]),'full')+
+  (online?sec('Online room',opt('lock','New players',[['false','Can join'],['true','Locked']])+opt('chat','Lobby chat',[['true','On'],['false','Off']])+
+   `<p class="note">${set.pub?'Public: listed under Join a game.':'Private: only people with your code or link can join.'} Lock the room to stop anyone new joining. Mute, Kick and Report are next to each player.</p>`,'full'):'')+
   (G.role==='local'?sec('Local play',opt('p2','2nd player on this keyboard',[['false','Off'],['true','On']])):'');
  $('#b-start').style.display=editable?'':'none';
  if(!editable){$('#b-start').style.display='none'}
 }
 $('#setbox').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b||b.disabled||G.role==='client')return;AU.init();AU.sfx('click');const k=b.dataset.k;let v=b.dataset.v;
- v=k==='mode'?v:(k==='p2'||k==='pu'||k==='coins'||k==='fill')?v==='true':Number(v);G.set[k]=v;if(k==='teams'||k==='mode')for(const r of G.roster)r.team=-1;buildRoster()});
-$('#plist').addEventListener('click',e=>{const b=e.target.closest('button[data-team]');if(!b||G.role==='client')return;const r=rosterById(b.dataset.team);if(r){r.team=(r.team+1)%(G.set.teams||2);AU.sfx('click');pushLobby()}});
+ v=k==='mode'?v:(k==='p2'||k==='pu'||k==='coins'||k==='fill'||k==='lock'||k==='chat')?v==='true':Number(v);if(G.set[k]===v)return;G.set[k]=v;
+ if(k==='chat')sendSys(v?'The host turned chat on':'The host turned chat off');if(k==='lock')sendSys(v?'The host locked the room':'The host unlocked the room');if(k==='teams'||k==='mode')for(const r of G.roster)r.team=-1;buildRoster()});
+$('#plist').addEventListener('click',e=>{const a=e.target.closest('button[data-act]');if(a){AU.init();AU.sfx('click');plAct(a.dataset.act,a.dataset.id);return}
+ const b=e.target.closest('button[data-team]');if(!b||G.role==='client')return;const r=rosterById(b.dataset.team);if(r){r.team=(r.team+1)%(G.set.teams||2);AU.sfx('click');pushLobby()}});
 
+function plName(id){const ro=G.role==='client'?(CL.lobby&&CL.lobby.ro)||[]:roView();const r=ro.find(q=>q[0]===id);return r?r[1]:'Player'}
+function plAct(act,id){const host=G.role==='host',nm=plName(id);
+ if(act==='mute'){if(host&&NET.conns[id]){const c=NET.conns[id];c.muted=!c.muted;sendSys(nm+(c.muted?' was muted by the host':' was unmuted by the host'));pushLobby()}
+  else{if(MUTED.has(id))MUTED.delete(id);else MUTED.add(id);toast(MUTED.has(id)?nm+' muted. You won\'t see their chat.':nm+' unmuted.');refreshLobby()}}
+ else if(act==='kick'&&host)kickConn(id);
+ else if(act==='report'){track('player_reported',{name:nm,recent:(RECENT[id]||[]).join(' | '),code:NET.code,public:G.role==='host'?!!G.set.pub:!!(CL.lobby&&CL.lobby.set&&CL.lobby.set.pub)});
+  if(host&&NET.conns[id]&&!NET.conns[id].muted){NET.conns[id].muted=true;pushLobby()}else if(!host)MUTED.add(id);refreshLobby();toast('Thanks. '+nm+' was reported and muted.')}}
+function refreshLobby(){if(screen!=='lobby')return;if(G.role==='client'&&CL.lobby)renderLobby(CL.lobby.set,CL.lobby.ro,false);else if(G.role==='host')renderLobby(G.set,roView(),true)}
+
+/* ---------- public lobby browser ---------- */
+let BR=null,BRF=[],BRdone=true;
+function stopBrowse(){if(BR){try{BR.destroy()}catch(e){}BR=null}}
+const MODEN={ffa:'Free for all',team:'Team deathmatch',duel:'Duel tournament'};
+const joinable=()=>BRF.filter(g=>g.ph==='lobby'&&!g.lock&&g.n<g.max).sort((a,b)=>b.n-a.n);
+function renderBrowse(){const L=joinable();const el=$('#pub-list');
+ if(!L.length){el.innerHTML=`<p class="note">${BRdone?'No open public games right now. Host a public game and others can find it!':'Looking for open games...'}</p>`;return}
+ el.innerHTML=L.map(g=>`<div class="pub"><div><b>${esc(cleanName(g.h))}'s game</b><small>${esc(MODEN[g.mode]||'')} &middot; ${esc(String(g.map||'').slice(0,24))} &middot; ${g.n|0}/${g.max|0} players</small></div><button data-jc="${esc(g.code)}">Join</button></div>`).join('')+(BRdone?'':'<p class="note">Still looking...</p>')}
+async function browse(quick){BRF=[];BRdone=false;renderBrowse();
+ try{await loadPeerJS()}catch(e){BRdone=true;$('#pub-list').innerHTML='<p class="note">'+esc(e.message)+'</p>';return}
+ if(!netOK()){BRdone=true;$('#pub-list').innerHTML='<p class="note">This view blocks online play. Open the game in a normal browser tab.</p>';return}
+ stopBrowse();let peer;try{peer=new Peer({debug:0})}catch(e){BRdone=true;$('#pub-list').innerHTML='<p class="note">This view blocks online play.</p>';return}
+ BR=peer;const pending=new Set();
+ const finish=()=>{if(BR!==peer||BRdone)return;BRdone=true;renderBrowse();setTimeout(()=>{if(BR===peer)stopBrowse()},1600);
+  if(quick){const L=joinable();if(L.length)joinOnline(L[0].code);else toast('No open public games right now. Try hosting one!')}};
+ const done=c=>{pending.delete(c);if(!pending.size)finish()};
+ peer.on('open',()=>{for(let n=1;n<=PUB_SLOTS;n++){const code=slotCode(n);pending.add(code);let conn;
+   try{conn=peer.connect(peerId(code),{metadata:{probe:1},reliable:true,serialization:'json'})}catch(e){done(code);continue}
+   conn.on('data',d=>{if(d&&d.t==='info'&&!BRF.some(g=>g.code===code)){BRF.push({code,h:String(d.h||''),mode:d.mode,map:d.map,n:Math.min(99,d.n|0),max:Math.min(99,d.max|0)||12,ph:d.ph,lock:!!d.lock});renderBrowse()}done(code);try{conn.close()}catch(e){}});
+   conn.on('error',()=>done(code))}
+  setTimeout(finish,9000)});
+ peer.on('error',err=>{if(err.type==='peer-unavailable'){const m=/pub(\d\d)/i.exec(String(err.message||''));if(m)done('PUB'+m[1])}else if(BR===peer&&!BRdone){BRdone=true;$('#pub-list').innerHTML='<p class="note">Could not reach the game server ('+esc(err.type)+'). Try Refresh.</p>'}})}
+
+/* ---------- invite links ---------- */
+function joinLink(c){const h=location.hostname;const base=/^https?:$/.test(location.protocol)&&h&&!/claude|anthropic|usercontent/.test(h)?location.origin+location.pathname:'https://mri-jjongue.github.io/Puff_Brawl/';return base+'#join='+c}
+let INV=null;
+function checkInvite(){const m=/[#&?]join=([A-Za-z0-9]{5,6})\b/.exec(location.hash+' '+location.search);if(!m)return;const c=normCode(m[1]);
+ try{history.replaceState(null,'',location.pathname+location.search.replace(/[?&]join=[^&]*/,''))}catch(e){}
+ if(!validCode(c)||G.role==='host'||G.role==='client')return;INV=c;$('#inv-t').textContent='Game code '+c+'. Pick a name and jump in.';$('#nm2').value=myName==='Player'?'':myName;show('invite');setTimeout(()=>{if(!isTouch)$('#nm2').focus()},30)}
 function syncScreens(v){
  const sc=v.sc;
  if(sc==='lobby'){if(G.role==='client'&&CL.lobby)renderLobby(CL.lobby.set,CL.lobby.ro,false);if(screen!=='lobby')show('lobby');return}
@@ -893,7 +1003,7 @@ function updHud(v,g){const on=!!(v&&v.g);$('#hud').classList.toggle('on',on);if(
 /* ---------- layout ---------- */
 function resize(){const aw=innerWidth-(isTouch?0:8),ah=innerHeight-(isTouch?40:46);let s=Math.min(aw/W,ah/H);if(s>=2)s=Math.floor(s*2)/2;s=Math.max(s,0.5);
  document.documentElement.style.setProperty('--sw',Math.floor(W*s)+'px');document.documentElement.style.setProperty('--sh',Math.floor(H*s)+'px')}
-addEventListener('resize',resize);resize();
+addEventListener('resize',resize);resize();document.body.classList.toggle('touch',isTouch);
 
 
 /* ---------- main loop ---------- */
@@ -920,24 +1030,32 @@ setInterval(()=>{if(document.hidden&&G.role==='host')logic(performance.now())},5
 $('#nm').value=myName==='Player'?'':myName;
 $('#nm').addEventListener('input',e=>{myName=cleanName(e.target.value);if(!e.target.value.trim())myName='Player';store.set('pb_name',e.target.value.trim())});
 $('#b-local').onclick=()=>{AU.init();G.role='local';lastPhase='lobby';enterLobby()};
-$('#b-host').onclick=()=>hostOnline();
-$('#b-join').onclick=()=>{AU.init();show('join');setTimeout(()=>$('#jc').focus(),30)};
+$('#b-host').onclick=()=>{AU.init();show('hostpick')};
+$('#b-hpub').onclick=()=>hostOnline(true);$('#b-hpriv').onclick=()=>hostOnline(false);
+$('#b-join').onclick=()=>{AU.init();show('join');browse(false)};
+$('#b-ref').onclick=()=>browse(false);$('#b-quick').onclick=()=>{AU.init();const L=joinable();if(BRdone&&L.length)joinOnline(L[0].code);else browse(true)};
+$('#pub-list').addEventListener('click',e=>{const b=e.target.closest('button[data-jc]');if(b)joinOnline(b.dataset.jc)});
+$('#b-inv').onclick=()=>{const v=$('#nm2').value.trim();if(v){myName=cleanName(v);store.set('pb_name',v);$('#nm').value=v}if(INV)joinOnline(INV)};
+$('#nm2').addEventListener('keydown',e=>{if(e.key==='Enter')$('#b-inv').click()});
+addEventListener('hashchange',checkInvite);
 $('#b-how').onclick=()=>show('how');
 $('#b-jgo').onclick=()=>joinOnline($('#jc').value.trim());
 $('#jc').addEventListener('keydown',e=>{if(e.key==='Enter')joinOnline($('#jc').value.trim())});
-$('#jc').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4)});
+$('#jc').addEventListener('input',e=>{e.target.value=normCode(e.target.value).slice(0,6)});
 $('#b-start').onclick=()=>startGame();
 $('#b-leave').onclick=()=>leave(false);
-$('#codebox').onclick=()=>{const c=NET.code;if(!c)return;const done=()=>{toast('Code '+c+' copied');AU.sfx('click')};try{navigator.clipboard.writeText(c).then(done,()=>fallbackCopy(c,done))}catch(e){fallbackCopy(c,done)}};
-function fallbackCopy(c,done){const t=document.createElement('textarea');t.value=c;document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();if(ok)done();else toast('Copy blocked here. The code is '+c)}
+$('#codebox').onclick=()=>{const c=NET.code;if(!c)return;const txt='Join my Puff Brawl game! Code: '+c+'\n'+joinLink(c);const done=()=>{toast('Code and invite link copied');AU.sfx('click')};try{navigator.clipboard.writeText(txt).then(done,()=>fallbackCopy(txt,done))}catch(e){fallbackCopy(txt,done)}};
+$('#b-share').onclick=()=>{const c=NET.code;if(!c||!navigator.share)return;navigator.share({title:'Puff Brawl',text:'Join my Puff Brawl game! Code: '+c,url:joinLink(c)}).catch(()=>{})};
+function fallbackCopy(c,done){const t=document.createElement('textarea');t.value=c;document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();if(ok)done();else toast('Copy blocked here. The code is '+String(NET.code||c))}
 $('#b-next').onclick=()=>{if(G.role!=='client'){AU.init();nextRound()}};$('#b-pod').onclick=()=>{if(G.role!=='client')backToLobby()};
 $('#b-quit').onclick=()=>{if(G.role==='client')leave();else if(G.role==='host'){backToLobby();broadcast({t:'lobby',ro:roView(),set:G.set,code:NET.code,ph:'lobby'});broadcast({t:'v',v:{sc:'lobby',ro:roView()},ev:[]})}else backToLobby()};
 $('#b-snd').onclick=()=>{AU.init();AU.toggle()};$('#b-mus').onclick=()=>{AU.init();AU.tmus()};$('#b-mus').textContent=AU.mus?'Music on':'Music off';$('#b-snd').textContent=AU.on?'Sound on':'Sound off';
-for(const b of document.querySelectorAll('[data-back]'))b.onclick=()=>{if(NET.peer&&G.role!=='host'&&G.role!=='client')leave();else if(G.role==='local'||G.role==='host'){if(screen==='how'){show(G.role==='title'?'title':'lobby')}else leave()}else show('title')};
+for(const b of document.querySelectorAll('[data-back]'))b.onclick=()=>{stopBrowse();if(NET.peer&&G.role!=='host'&&G.role!=='client')leave();else if(G.role==='local'||G.role==='host'){if(screen==='how'){show(G.role==='title'?'title':'lobby')}else leave()}else show('title')};
 $('#b-how').onclick=()=>show('how');
 addEventListener('keydown',e=>{if(e.key==='Escape'&&screen==='how')show('title')});
 startDemo();
 requestAnimationFrame(frame);
+checkInvite();
 }
 </script>
 </body></html>
