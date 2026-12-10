@@ -730,24 +730,24 @@ function refreshLobby(){if(screen!=='lobby')return;if(G.role==='client'&&CL.lobb
 let BR=null,BRF=[],BRdone=true;
 function stopBrowse(){if(BR){try{BR.destroy()}catch(e){}BR=null}}
 const MODEN={ffa:'Free for all',team:'Team deathmatch',duel:'Duel tournament'};
-const joinable=()=>BRF.filter(g=>g.ph==='lobby'&&!g.lock&&g.n<g.max).sort((a,b)=>b.n-a.n);
+const joinable=()=>BRF.filter(g=>g.ph==='lobby'&&!g.lock&&g.n<g.max).sort((a,b)=>(a.unk?1:0)-(b.unk?1:0)||b.n-a.n);
 function renderBrowse(){const L=joinable();const el=$('#pub-list');
  if(!L.length){el.innerHTML=`<p class="note">${BRdone?'No open public games right now. Host a public game and others can find it!':'Looking for open games...'}</p>`;return}
- el.innerHTML=L.map(g=>`<div class="pub"><div><b>${esc(cleanName(g.h))}'s game</b><small>${esc(MODEN[g.mode]||'')} &middot; ${esc(String(g.map||'').slice(0,24))} &middot; ${g.n|0}/${g.max|0} players</small></div><button data-jc="${esc(g.code)}">Join</button></div>`).join('')+(BRdone?'':'<p class="note">Still looking...</p>')}
+ el.innerHTML=L.map(g=>`<div class="pub"><div>${g.unk?`<b>Public game ${esc(g.code)}</b><small>Found it, but the details are slow to load. Try Join.</small>`:`<b>${esc(cleanName(g.h))}'s game</b><small>${esc(MODEN[g.mode]||'')} &middot; ${esc(String(g.map||'').slice(0,24))} &middot; ${g.n|0}/${g.max|0} players</small>`}</div><button data-jc="${esc(g.code)}">Join</button></div>`).join('')+(BRdone?'':'<p class="note">Still looking...</p>')}
 async function browse(quick){BRF=[];BRdone=false;renderBrowse();
  try{await loadPeerJS()}catch(e){BRdone=true;$('#pub-list').innerHTML='<p class="note">'+esc(e.message)+'</p>';return}
  if(!netOK()){BRdone=true;$('#pub-list').innerHTML='<p class="note">This view blocks online play. Open the game in a normal browser tab.</p>';return}
  stopBrowse();let peer;try{peer=new Peer({debug:0})}catch(e){BRdone=true;$('#pub-list').innerHTML='<p class="note">This view blocks online play.</p>';return}
- BR=peer;const pending=new Set();
- const finish=()=>{if(BR!==peer||BRdone)return;BRdone=true;renderBrowse();setTimeout(()=>{if(BR===peer)stopBrowse()},1600);
+ BR=peer;const pending=new Set(),unav=new Set();
+ const finish=()=>{if(BR!==peer||BRdone)return;BRdone=true;for(const c of pending)if(!unav.has(c)&&!BRF.some(g=>g.code===c))BRF.push({code:c,unk:1,h:'',n:0,max:12,ph:'lobby',lock:false});renderBrowse();setTimeout(()=>{if(BR===peer)stopBrowse()},1600);
   if(quick){const L=joinable();if(L.length)joinOnline(L[0].code);else toast('No open public games right now. Try hosting one!')}};
  const done=c=>{pending.delete(c);if(!pending.size)finish()};
  peer.on('open',()=>{for(let n=1;n<=PUB_SLOTS;n++){const code=slotCode(n);pending.add(code);let conn;
    try{conn=peer.connect(peerId(code),{metadata:{probe:1},reliable:true,serialization:'json'})}catch(e){done(code);continue}
    conn.on('data',d=>{if(d&&d.t==='info'&&!BRF.some(g=>g.code===code)){BRF.push({code,h:String(d.h||''),mode:d.mode,map:d.map,n:Math.min(99,d.n|0),max:Math.min(99,d.max|0)||12,ph:d.ph,lock:!!d.lock});renderBrowse()}done(code);try{conn.close()}catch(e){}});
-   conn.on('error',()=>done(code))}
-  setTimeout(finish,9000)});
- peer.on('error',err=>{if(err.type==='peer-unavailable'){const m=/pub(\d\d)/i.exec(String(err.message||''));if(m)done('PUB'+m[1])}else if(BR===peer&&!BRdone){BRdone=true;$('#pub-list').innerHTML='<p class="note">Could not reach the game server ('+esc(err.type)+'). Try Refresh.</p>'}})}
+   conn.on('error',()=>{})}
+  setTimeout(finish,12000)});
+ peer.on('error',err=>{if(err.type==='peer-unavailable'){const m=/pub(\d\d)/i.exec(String(err.message||''));if(m){unav.add('PUB'+m[1]);done('PUB'+m[1])}}else if(BR===peer&&!BRdone){BRdone=true;$('#pub-list').innerHTML='<p class="note">Could not reach the game server ('+esc(err.type)+'). Try Refresh.</p>'}})}
 
 /* ---------- invite links ---------- */
 function joinLink(c){const h=location.hostname;const base=/^https?:$/.test(location.protocol)&&h&&!/claude|anthropic|usercontent/.test(h)?location.origin+location.pathname:'https://mri-jjongue.github.io/Puff_Brawl/';return base+'#join='+c}
