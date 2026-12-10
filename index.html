@@ -620,7 +620,7 @@ function renderLobby(set,ro,editable){
   (set.stage===-2?'<p class="note">A brand-new random map is built for every round.</p>':'')+
   '<p class="note">No ceiling or floor: fly off one edge and you come out the other.'+(STAGES[set.stage]&&STAGES[set.stage].twist?' On this map the edges are twisted: up leads to the right side, left leads to the bottom.':'')+'</p>','full')+
   sec('CPU bots',opt('cpu','How many',[0,1,2,3,4,5,6,7,8,9,10,11].map(n=>[n,String(n)]))+
-  opt('skill','Skill',[[0,'Easy'],[1,'Normal'],[2,'Hard']]))+
+  opt('skill','Skill',[[0,'Easy'],[1,'Normal'],[2,'Hard']]),'full')+
   (G.role==='local'?sec('Local play',opt('p2','2nd player on this keyboard',[['false','Off'],['true','On']])):'');
  $('#b-start').style.display=editable?'':'none';
  if(!editable){$('#b-start').style.display='none'}
